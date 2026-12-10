@@ -2,84 +2,76 @@ class Solution {
 public:
     class TrieNode{
         public:
-        char data;
-        int childCount;
-
+        bool endofword;
         TrieNode* children[26];
-        bool isTerminal;
-        TrieNode(char ch)
+        int childCount;
+        TrieNode()
         {
-            data = ch;
-            isTerminal = false;
+            endofword = false;
             childCount = 0;
             for(int i=0; i<26; i++)
             {
-                children[i] = NULL;
+                children[i] = nullptr;
             }
         }
     };
     class Trie{
+
+        TrieNode* root = new TrieNode();
         public:
-        TrieNode* root;
-        Trie(char ch)
+        void insert(string word)
         {
-            root = new TrieNode(ch);
+            if(word.length() == 0)
+            {
+            root->endofword = true;
+            return;
+            }
+
+            TrieNode* temp = root;
+            for(char c : word)
+            {
+                int index = c - 'a';
+                if(!temp->children[index])
+                {
+                    temp->children[index] = new TrieNode();
+                    temp->childCount++;
+                }
+                    temp = temp->children[index];
+            }
+            temp->endofword = true;
         }
 
-        public:
-        void insert(string str, TrieNode* root)
+        void lcp(string str, string &ans)
         {
             if(str.length() == 0)
-            {
-                root -> isTerminal = true;
-            }
-            TrieNode* temp = root;
+            return;
 
-            for(int i=0; i<str.length(); i++)
-            {
-                int index = str[i] - 'a';
-                if(temp -> children[index] != NULL) //present
-                {
-                    temp = temp->children[index];
-                }
-                else
-                {
-                    temp->children[index] = new TrieNode(str[i]);
-                    temp->childCount++;
-                    temp = temp -> children[index];
-                }
-            }
-            temp -> isTerminal = true;
-        }
-
-        void lcp(string str, string& ans)
-        {
             TrieNode* temp = root;
-            for(int i=0; i<str.length(); i++)
+            for(char c : str)
             {
-                if(temp -> isTerminal)
-                break;
-                char ch = str[i];
+                if(temp->endofword == true) break;
+                int index = c - 'a';
                 if(temp->childCount == 1)
                 {
-                    int index = ch-'a'; 
-                    ans.push_back(ch);
-                    temp = temp -> children[index];
+                    ans.push_back(c);
                 }
                 else
                 break;
-
+                
+                temp = temp->children[index];
             }
+            return;
         }
     };
     string longestCommonPrefix(vector<string>& strs) {
-        if(strs.empty()) return "";
+        Trie* t = new Trie();
         string ans;
-        Trie* t = new Trie('/');
-        int n = strs.size();
-        for(int i=0; i<n; i++)
+        for(int i=0; i<strs.size(); i++)
         {
-            t->insert(strs[i], t->root);
+            if(strs[i] == "")
+            return ans;
+
+            t->insert(strs[i]);
         }
         t->lcp(strs[0], ans);
         return ans;
