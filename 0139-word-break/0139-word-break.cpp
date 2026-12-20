@@ -1,15 +1,16 @@
 class Solution {
 public:
-    unordered_set<string> st;
     int n;
+    unordered_set<string> st;
     vector<int> v;
-    bool solve(int idx, string &s)
+    bool solve(int idx, string s)
     {
-        if(idx >= n) return true;
+        if(idx >= n)
+        return true;
+        
         if(v[idx] != -1) return v[idx];
-        if(st.find(s) != st.end()) return true;
 
-        for(int l = 1; l<=n; l++)
+        for(int l = 1; l<=n-idx; l++)
         {
             string temp = s.substr(idx, l);
             if(st.find(temp) != st.end() && solve(idx+l, s))
