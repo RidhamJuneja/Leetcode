@@ -1,29 +1,18 @@
 class Solution {
 public:
-    vector<int> ans;
-    int limit;
-    void dfs(int num)
-    {
-        ans.push_back(num);
-        for(int i=0; i<=9; i++)
-        {
-            int temp = num*10+i;
-            if(temp<=limit)
-            dfs(temp);
-            else
-            return;
-        }
-    }
     vector<int> lexicalOrder(int n) {
-        limit=n;
-        for(int i=1; i<=9; i++)
-        {
-            if(i<=n)
-            {
-                dfs(i);
+        vector<int> v;
+        int count = 1;
+        for (int i = 0; i < n; i++) {
+            v.push_back(count);
+            if (count * 10 <= n) {
+                count *= 10;  // Go deeper (e.g., 1 -> 10)
+            } else {
+                if (count >= n) count /= 10;  // Go up if at the limit
+                count++;
+                while (count % 10 == 0) count /= 10;  // Remove trailing zeros
             }
-            else return ans;
         }
-        return ans;
+        return v;
     }
 };
